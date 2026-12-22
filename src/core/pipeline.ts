@@ -3,10 +3,10 @@ import { G } from './materials';
 import * as S from '../shaders/post';
 export interface Quality { name: 'low' | 'medium' | 'high' | 'ultra'; scale: number; maxPix: number; shadow: number; shTaps: number; ao: boolean; aoSteps: number; vol: number; volDiv: number; tex: number; dist: number; ground: number; ssr: boolean; cloud: number; cloudSteps: number; rain: number }
 export const QUALITY: Record<string, Quality> = {
-  low: { name: 'low', scale: 0.62, maxPix: 1.5e6, shadow: 1024, shTaps: 4, ao: false, aoSteps: 3, vol: 10, volDiv: 4, tex: 512, dist: 0.55, ground: 0.35, ssr: false, cloud: 384, cloudSteps: 20, rain: 1800 },
-  medium: { name: 'medium', scale: 0.72, maxPix: 2.3e6, shadow: 1024, shTaps: 6, ao: true, aoSteps: 3, vol: 14, volDiv: 3, tex: 1024, dist: 0.78, ground: 0.6, ssr: false, cloud: 512, cloudSteps: 26, rain: 3200 },
-  high: { name: 'high', scale: 0.84, maxPix: 3.7e6, shadow: 2048, shTaps: 8, ao: true, aoSteps: 4, vol: 22, volDiv: 2, tex: 1024, dist: 1, ground: 1, ssr: true, cloud: 768, cloudSteps: 34, rain: 5200 },
-  ultra: { name: 'ultra', scale: 1, maxPix: 8.3e6, shadow: 2048, shTaps: 14, ao: true, aoSteps: 6, vol: 36, volDiv: 2, tex: 1024, dist: 1.35, ground: 1.3, ssr: true, cloud: 1024, cloudSteps: 48, rain: 8000 },
+  low: { name: 'low', scale: 0.62, maxPix: 1.5e6, shadow: 1024, shTaps: 4, ao: false, aoSteps: 3, vol: 10, volDiv: 4, tex: 512, dist: 0.55, ground: 0.35, ssr: false, cloud: 384, cloudSteps: 20, rain: 4500 },
+  medium: { name: 'medium', scale: 0.72, maxPix: 2.3e6, shadow: 1024, shTaps: 6, ao: true, aoSteps: 3, vol: 14, volDiv: 3, tex: 1024, dist: 0.78, ground: 0.6, ssr: false, cloud: 512, cloudSteps: 26, rain: 8000 },
+  high: { name: 'high', scale: 0.84, maxPix: 3.7e6, shadow: 2048, shTaps: 8, ao: true, aoSteps: 4, vol: 22, volDiv: 2, tex: 1024, dist: 1, ground: 1, ssr: true, cloud: 768, cloudSteps: 34, rain: 13000 },
+  ultra: { name: 'ultra', scale: 1, maxPix: 8.3e6, shadow: 2048, shTaps: 14, ao: true, aoSteps: 6, vol: 36, volDiv: 2, tex: 1024, dist: 1.35, ground: 1.3, ssr: true, cloud: 1024, cloudSteps: 48, rain: 20000 },
 };
 const HF = THREE.HalfFloatType;
 const rt = (w: number, h: number, o: THREE.RenderTargetOptions = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: HF, format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o });

@@ -12,7 +12,7 @@ export const solidMat = () => (MAT ??= makeMaterial({ name: 'solid', side: THREE
   fs: /* glsl */`
   float lay=vM.x; s.rough=vM.y; s.metal=vM.z; s.porous=.12; s.soft=.09;
   if(lay>=0.){ vec2 u=vUv*vM.w; vec3 t=texture(uTexN,vec3(u,lay),-.6).rgb,c=texture(uTexC,vec3(u,lay),-.6).rgb; if(lay==${LAYER.roof}.) c=mix(textureLod(uTexC,vec3(u,lay),9.).rgb,c,.22); s.n=perturb(s.n,vP,vUv,t.xy,1.); s.alb=c*vC.rgb; s.ao=mix(.55,1.,smoothstep(0.,.5,t.b)); s.porous=lay==${LAYER.roof}.?.1:.8;
-    float d=fbm(vP.xz*.8+vP.y*.6); s.alb*=.72+.5*d; if((lay==${LAYER.stone}.||lay==${LAYER.block}.)){ float mo=smoothstep(.50,.75,d+s.gn.y*.18+(1.-t.b)*.15); s.alb=mix(s.alb,vec3(.055,.08,.02)*(.6+vnoise(vP.xz*23.+vP.y*19.)),mo*.8); } }
+    float d=fbm(vec3(vP.xz*.8,vP.y*.6)); s.alb*=.72+.5*d; if((lay==${LAYER.stone}.||lay==${LAYER.block}.)){ float mo=smoothstep(.50,.75,d+s.gn.y*.18+(1.-t.b)*.15); s.alb=mix(s.alb,vec3(.055,.08,.02)*(.6+vnoise(vec3(vP.xz*23.,vP.y*19.))),mo*.8); } }
   else if(lay==${SIGN}.){ vec3 c=texture(uSigns,vUv).rgb; s.alb=c*vC.rgb*.8; s.emis=c*vC.a*uLamp*.25; }
   else if(lay==${GLASS}.){ s.alb=vC.rgb; s.spec=.09; s.emis=vec3(1.,.80,.52)*vC.a*uLamp*.20*(.30+.95*smoothstep(1.55,2.25,vL.y))*(1.-.65*smoothstep(1.86,1.78,vL.y)*step(.35,vnoise(vec2(vL.z*2.6,3.)))); }
   else { float g=vnoise(vL.xy*9.+vL.z*7.)*.5+vnoise(vL.zy*31.)*.5; float low=smoothstep(1.4,.4,vL.y); s.alb=vC.rgb*(.93+.12*g); s.rough=clamp(s.rough+(g-.5)*.14,.03,1.); if(vM.w<.5) s.alb=mix(s.alb,s.alb*vec3(.62,.55,.47),low*g*.5); s.emis=vC.rgb*vC.a*uLamp*.55; }` }));

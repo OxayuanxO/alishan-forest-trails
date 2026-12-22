@@ -60,19 +60,19 @@ export class Sky {
   }
 }
 /** Real 26 km of Alishan mountains (Tashan, Zhushan, Yushan range) around the walkable core. */
-export function buildFar(w: WorldData): THREE.Mesh {
-  const { n, size } = w.j.meta.far, H = w.far.slice(), st = size / (n - 1), nr = w.j.meta.near, cx = nr.x0 + 384, cz = nr.z0 + 384;
-  const pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3);
+export function buildFar(w: WorldData, grid = 512): THREE.Mesh {
+  const { n, size } = w.j.meta.far, H = w.far.slice(), st = size / (n - 1), nr = w.j.meta.near, cx = nr.x0 + 384, cz = nr.z0 + 384, g0 = Math.min(n, grid);
+  const pos = new Float32Array(g0 * g0 * 3), nor = new Float32Array(g0 * g0 * 3);
   const warp = (t: number) => Math.sign(t) * Math.pow(Math.abs(t), 2.1); // concentrate vertices near the player
   const sample = (x: number, z: number) => { const u = Math.min(n - 1.001, Math.max(0, x / st + (n - 1) / 2)), v = Math.min(n - 1.001, Math.max(0, z / st + (n - 1) / 2)), i = u | 0, k = v | 0, a = u - i, b = v - k, o = k * n + i; return (H[o] * (1 - a) + H[o + 1] * a) * (1 - b) + (H[o + n] * (1 - a) + H[o + n + 1] * a) * b; };
   const near = (x: number, z: number) => { const m = nr, u = Math.min(m.n - 1.001, Math.max(0, x - m.x0)), v = Math.min(m.n - 1.001, Math.max(0, z - m.z0)); return w.near[(v | 0) * m.n + (u | 0)]; };
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = cx * 0 + warp((i / (n - 1)) * 2 - 1) * size * 0.4999 + 15, z = warp((j / (n - 1)) * 2 - 1) * size * 0.4999 + 100; const d = Math.max(Math.abs(x - cx), Math.abs(z - cz)); let y = sample(x, z) + 9; const o = (j * n + i) * 3;
+  for (let j = 0; j < g0; j++) for (let i = 0; i < g0; i++) {
+    const x = cx * 0 + warp((i / (g0 - 1)) * 2 - 1) * size * 0.4999 + 15, z = warp((j / (g0 - 1)) * 2 - 1) * size * 0.4999 + 100; const d = Math.max(Math.abs(x - cx), Math.abs(z - cz)); let y = sample(x, z) + 9; const o = (j * g0 + i) * 3;
     if (d < 384) y = near(x, z) - 14 - 30 * Math.min(1, (384 - d) / 60); else if (d < 700) { const t = (d - 384) / 316, ex = near(Math.min(cx + 383, Math.max(cx - 383, x)), Math.min(cz + 383, Math.max(cz - 383, z))); y = (ex - 2 + 16 * Math.min(1, (d - 384) / 25)) * (1 - t) + y * t; }
     pos[o] = x; pos[o + 1] = y; pos[o + 2] = z;
   }
-  const e = 30; for (let i = 0; i < n * n; i++) { const x = pos[i * 3], z = pos[i * 3 + 2], a = sample(x - e, z) - sample(x + e, z), b = sample(x, z - e) - sample(x, z + e), l = Math.hypot(a, 2 * e, b); nor[i * 3] = a / l; nor[i * 3 + 1] = (2 * e) / l; nor[i * 3 + 2] = b / l; }
-  const idx = new Uint32Array((n - 1) * (n - 1) * 6); let q = 0; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; idx[q++] = a; idx[q++] = a + n; idx[q++] = a + 1; idx[q++] = a + 1; idx[q++] = a + n; idx[q++] = a + n + 1; }
+  const e = 30; for (let i = 0; i < g0 * g0; i++) { const x = pos[i * 3], z = pos[i * 3 + 2], a = sample(x - e, z) - sample(x + e, z), b = sample(x, z - e) - sample(x, z + e), l = Math.hypot(a, 2 * e, b); nor[i * 3] = a / l; nor[i * 3 + 1] = (2 * e) / l; nor[i * 3 + 2] = b / l; }
+  const idx = new Uint32Array((g0 - 1) * (g0 - 1) * 6); let q = 0; for (let j = 0; j < g0 - 1; j++) for (let i = 0; i < g0 - 1; i++) { const a = j * g0 + i; idx[q++] = a; idx[q++] = a + g0; idx[q++] = a + 1; idx[q++] = a + 1; idx[q++] = a + g0; idx[q++] = a + g0 + 1; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: G, vertexShader: `${PREC}\nout vec3 vP,vN; void main(){ vP=position; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
     fragmentShader: `${PREC}${GLOBALS}${NOISE}${SKY}` + /* glsl */`

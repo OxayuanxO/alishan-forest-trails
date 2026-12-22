@@ -5,7 +5,7 @@ import type { Pipeline } from './pipeline';
 export class Cascades {
   half = [11, 38, 135]; every = [1, 3, 9]; cams = [0, 1, 2].map(() => new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 400)); age = [99, 99, 99]; live = false; lastDir = [0, 1, 2].map(() => new THREE.Vector3()); center = [0, 1, 2].map(() => new THREE.Vector3());
   onCascade: (i: number, c: THREE.Vector3, half: number, dir: THREE.Vector3) => void = () => {};
-  constructor(private pipe: Pipeline) {}
+  constructor(private pipe: Pipeline) { if (pipe.q.name === 'low') this.every = [2, 5, 14]; }
   invalidate() { this.age.fill(99); }
   update(scene: THREE.Scene, cam: THREE.PerspectiveCamera, dir: THREE.Vector3, enabled: boolean) {
     if (!enabled) return; const r = this.pipe.r, size = this.pipe.q.shadow; const fw = new THREE.Vector3(); cam.getWorldDirection(fw); fw.y = 0; if (fw.lengthSq() > 1e-4) fw.normalize(); let budget = 2;

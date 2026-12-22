@@ -19,8 +19,8 @@ export class Boxes {
   vec3 t=texture(uTexN,vec3(u,lay)).rgb, c=texture(uTexC,vec3(u,lay)).rgb; if(lay==${LAYER.wood}.) t.xy=vec2(1.-t.y,t.x);
   // rounded edges catch light
   vec3 e=vS*.5-abs(vL); vec3 bn=vLN; float bw=min(.012,min(vS.x,min(vS.y,vS.z))*.22); vec3 k=smoothstep(vec3(bw),vec3(0.),e)*(1.-a); bn=normalize(vLN+sign(vL)*k*.9); vec3 wn=normalize(qr(vQ,bn))*(gl_FrontFacing?1.:-1.);
-  s.n=perturb(wn,vP,uv,t.xy,.9); float dirt=vnoise(vP.xz*1.7+vP.y)*.6+vnoise(vP.xz*7.)*.4; s.alb=c*vC.rgb*(.80+.4*fract(seed*13.7))*mix(1.,.72+.5*dirt,.6);
-  float mo=smoothstep(.66,.98,dirt+s.gn.y*.16+vC.a*.32-.16)*step(.001,vC.a); if(mo>.0) s.alb=mix(s.alb,vec3(.050,.062,.022)*(.5+.9*vnoise(vP.xz*31.+vP.y*27.)),mo*.62);
+  s.n=perturb(wn,vP,uv,t.xy,.9); float dirt=vnoise(vec3(vP.xz*1.7,vP.y))*.6+vnoise(vP.xz*7.)*.4; s.alb=c*vC.rgb*(.80+.4*fract(seed*13.7))*mix(1.,.72+.5*dirt,.6);
+  float mo=smoothstep(.66,.98,dirt+s.gn.y*.16+vC.a*.32-.16)*step(.001,vC.a); if(mo>.0) s.alb=mix(s.alb,vec3(.050,.062,.022)*(.5+.9*vnoise(vec3(vP.xz*31.,vP.y*27.))),mo*.62);
   float wear=max(k.x,max(k.y,k.z)); s.alb*=1.+.35*wear*(1.-mo); s.ao=mix(.5,1.,smoothstep(.0,.5,t.b)); s.rough=mix(.72,.92,mo); s.porous=.75;` });
   }
   add(p: V, q: THREE.Quaternion, s: V, col: [number, number, number], moss: number, layer: number, seed: number) { const k = `${Math.floor(p.x / 28)},${Math.floor(p.z / 28)}`; let a = this.cells.get(k); if (!a) this.cells.set(k, (a = [])); a.push(p.x, p.y, p.z, q.x, q.y, q.z, q.w, s.x, s.y, s.z, col[0], col[1], col[2], moss, layer, seed); }

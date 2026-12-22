@@ -23,10 +23,10 @@ export function barkMaterial(name: string, layer: number, inst: boolean, o: { sc
   { vec3 t2=texture(uTexN,vec3(vUv*vec2(.23,.115)+.4,LAY)).rgb; vec3 c2=texture(uTexC,vec3(vUv*vec2(.23,.115)+.4,LAY)).rgb; c=mix(c,c2,.45); t.xy=mix(t.xy,t2.xy,.35); t.b=mix(t.b,t2.b,.4); c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.60)*vec3(.84,.88,.92); }
   #endif
   s.n=perturb(s.gn,vP,vUv,t.xy,mix(1.5,.6,smoothstep(8.,50.,dist))); float ao=mix(.35,1.,smoothstep(0.,.6,t.b));
-  c*=vC.rgb; float nn=fbm(vP.xz*1.3+vP.y*.7)*.6+vnoise(vec2(vUv.x*5.,vUv.y*2.2))*.4; float open_=texture(uMask,(vP.xz-uRect.xy)*uRect.zw).b;
+  c*=vC.rgb; float nn=fbm(vec3(vP.xz*1.3,vP.y*.7))*.6+vnoise(vec2(vUv.x*5.,vUv.y*2.2))*.4; float open_=texture(uMask,(vP.xz-uRect.xy)*uRect.zw).b;
   float mo=smoothstep(.46,.84,vC.a*${(o.moss ?? 1).toFixed(2)}+(nn-.5)*1.25+s.gn.y*.35+(t.b-.5)*-.18);
-  if(mo>.01){ vec3 mc,mn=s.n; float mh; triplanar(${LAYER.moss}.0,vP,.55,mn,mc,mh,.7); mc=mix(vec3(dot(mc,vec3(.33))),mc,.62)*mix(vec3(.30,.36,.22),vec3(.74,.76,.46),nn)*(.5+.8*vnoise(vP.xz*23.+vP.y*31.)); c=mix(c,mc,mo*.93); s.n=normalize(mix(s.n,mn,mo*.7)); ao=mix(ao,.8,mo); }
-  float lich=smoothstep(.66,.80,vnoise(vP.xz*3.1+vP.y*2.3)*.6+vnoise(vP.xz*9.+vP.y*8.)*.4)*(1.-mo); c=mix(c,vec3(.23,.25,.20),lich*.35);
+  if(mo>.01){ vec3 mc,mn=s.n; float mh; triplanar(${LAYER.moss}.0,vP,.55,mn,mc,mh,.7); mc=mix(vec3(dot(mc,vec3(.33))),mc,.62)*mix(vec3(.30,.36,.22),vec3(.74,.76,.46),nn)*(.5+.8*vnoise(vec3(vP.xz*23.,vP.y*31.))); c=mix(c,mc,mo*.93); s.n=normalize(mix(s.n,mn,mo*.7)); ao=mix(ao,.8,mo); }
+  float lich=smoothstep(.60,.82,vnoise(vUv*vec2(9.,6.)+vS*31.)*.45+vnoise(vUv*vec2(31.,23.))*.55)*smoothstep(.35,.7,t.b)*(1.-mo); c=mix(c,c*.6+vec3(.075,.085,.066),lich*.4);
   s.alb=c; s.ao=ao*vAO; s.rough=mix(.9,.96,mo); s.porous=.9; s.soft=.10;` });
 }
 const LEAF_FRAG = /* glsl */`
@@ -38,7 +38,7 @@ export function leafMaterial(name: string, inst: boolean, o: { trans?: number; r
     alphaFs: `${FADE} vec4 fc=texture(uFolC,vUv,-.8); { vec2 tx=vUv*vec2(textureSize(uFolC,0)); float lod=max(0.,.5*log2(max(dot(dFdx(tx),dFdx(tx)),dot(dFdy(tx),dFdy(tx))))-.8); float k=clamp(lod*.55-.15,0.,1.); float nd=vnoise(tx*.42/exp2(floor(lod+.5))+vC.a*31.); float th=mix(.42,.10+.60*fract(ign(gl_FragCoord.xy+5.588238*mod(uFrame,32.))*3.17+vCd*.37),k); if(fc.a*(1.+.10*lod)*mix(1.,.42+1.02*nd,k)<th) discard; fc.rgb*=mix(1.,.55+.95*nd,k*.75); }`,
     fs: /* glsl */`
   vec3 t=texture(uFolN,vUv,-.8).rgb; vec3 n0=normalize(vN); vec2 nx=t.xy*2.-1.; s.n=normalize(tbn(n0,vP,vUv*vec2(1.,-1.))*vec3(nx*1.5,1.)); if(!gl_FrontFacing&&dot(s.n,V)<-.2) s.n=normalize(s.n-1.2*dot(s.n,V)*V); s.gn=normalize(vN+vec3(0.,.25,0.));
-  float v=vnoise(vP.xz*.7+vP.y*.5); s.alb=fc.rgb*vC.rgb*(.80+.45*v); s.alb=mix(s.alb,s.alb*vec3(1.35,1.12,.55),smoothstep(.6,.9,v)*.35); s.trans=${(o.trans ?? 0.8).toFixed(2)}; s.ao=vAO*mix(.30,1.,smoothstep(.1,.9,t.b)); s.alb*=mix(.62,1.12,s.ao); s.rough=${(o.rough ?? 0.62).toFixed(2)}; s.porous=.15; s.spec=.035; s.soft=.09;` });
+  float v=vnoise(vec3(vP.xz*.7,vP.y*.5)); s.alb=fc.rgb*vC.rgb*(.80+.45*v); s.alb=mix(s.alb,s.alb*vec3(1.35,1.12,.55),smoothstep(.6,.9,v)*.35); s.trans=${(o.trans ?? 0.8).toFixed(2)}; s.ao=vAO*mix(.30,1.,smoothstep(.1,.9,t.b)); s.alb*=mix(.62,1.12,s.ao); s.rough=${(o.rough ?? 0.62).toFixed(2)}; s.porous=.15; s.spec=.035; s.soft=.09;` });
 }
 const TAU = Math.PI * 2;
 export interface TreeGeo { bark: THREE.BufferGeometry; leaf: THREE.BufferGeometry; height: number; radius: number }
